@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wine Cultivar Predictor</title>
+    <style>
+        :root {
+            /* Palette Definition */
+            --bg-baby-pink: #fff0f5;  /* LavenderBlush */
+            --border-pink: #ffb7c5;   /* Soft Pink */
+            --accent-red: #e63946;    /* A nice pop of Red */
+            --text-dark: #4a4a4a;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: var(--bg-baby-pink); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container { 
+            background: white; 
+            padding: 35px; 
+            border-radius: 20px; /* Rounder corners for a softer look */
+            box-shadow: 0 10px 30px rgba(230, 57, 70, 0.15); /* Reddish/Pink shadow */
+            width: 100%;
+            max-width: 500px;
+            border: 2px solid var(--border-pink);
+        }
+
+        h2 { 
+            color: var(--accent-red); 
+            text-align: center; 
+            margin-bottom: 20px;
+            border-bottom: 2px dashed var(--border-pink); /* Cute dashed line */
+            padding-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+
+        label { 
+            font-size: 13px; 
+            font-weight: 600; 
+            margin-bottom: 8px; 
+            color: var(--accent-red); /* Red labels */
+        }
+
+        input { 
+            padding: 12px; 
+            border: 1px solid var(--border-pink); 
+            border-radius: 10px; 
+            font-size: 14px;
+            background-color: #fffbfc; /* Extremely faint pink inside input */
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--accent-red);
+            box-shadow: 0 0 5px rgba(230, 57, 70, 0.2);
+        }
+
+        button { 
+            width: 100%; 
+            background-color: var(--accent-red); 
+            color: white; 
+            padding: 15px; 
+            border: none; 
+            border-radius: 12px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 25px;
+            transition: background 0.3s, transform 0.1s;
+            box-shadow: 0 4px 10px rgba(230, 57, 70, 0.3);
+        }
+
+        button:hover { 
+            background-color: #d32f2f; /* Darker red on hover */
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        #result-display { 
+            margin-top: 25px; 
+            padding: 20px; 
+            border-radius: 12px; 
+            text-align: center; 
+            display: none;
+            background-color: #ffeef2; /* Pink result background */
+            border: 2px solid var(--border-pink);
+        }
+
+        #result-text { 
+            font-size: 20px; 
+            color: var(--accent-red); 
+            font-weight: 800; 
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🍷 Wine Origin Predictor</h2>
+    <p style="text-align: center; font-size: 14px; color: #888; margin-bottom: 25px;">
+        Input chemical properties to predict the Wine Cultivar.
+    </p>
+
+    <div class="grid">
+        <div class="form-group">
+            <label>Alcohol (%)</label>
+            <input type="number" id="alcohol" step="0.01" placeholder="e.g., 13.2">
+        </div>
+        <div class="form-group">
+            <label>Malic Acid</label>
+            <input type="number" id="malic_acid" step="0.01" placeholder="e.g., 1.22">
+        </div>
+        <div class="form-group">
+            <label>Ash</label>
+            <input type="number" id="ash" step="0.01" placeholder="e.g., 1.14">
+        </div>
+        <div class="form-group">
+            <label>Alcalinity of Ash</label>
+            <input type="number" id="alcalinity_of_ash" step="0.1" placeholder="e.g., 13.2">
+        </div>
+        <div class="form-group">
+            <label>Magnesium</label>
+            <input type="number" id="magnesium" placeholder="e.g., 100">
+        </div>
+        <div class="form-group">
+            <label>Flavanoids</label>
+            <input type="number" id="flavanoids" step="0.01" placeholder="e.g., 2.26">
+        </div>
+    </div>
+
+    <button onclick="submitPrediction()">Predict Cultivar</button>
+
+    <div id="result-display">
+        <div style="font-size: 13px; color: #b05f6d; font-weight: bold;">Predicted Result</div>
+        <div id="result-text"></div>
+    </div>
+</div>
+
+<script>
+    // --- LOGIC REMAINS 100% UNCHANGED ---
+    async function submitPrediction() {
+        const resultDisplay = document.getElementById('result-display');
+        const resultText = document.getElementById('result-text');
+        
+        const inputData = {
+            alcohol: document.getElementById('alcohol').value,
+            malic_acid: document.getElementById('malic_acid').value,
+            ash: document.getElementById('ash').value,
+            alcalinity_of_ash: document.getElementById('alcalinity_of_ash').value,
+            magnesium: document.getElementById('magnesium').value,
+            flavanoids: document.getElementById('flavanoids').value
+        };
+
+        // Basic validation
+        if (Object.values(inputData).some(x => x === "")) {
+            alert("Please fill in all chemical properties.");
+            return;
+        }
+
+        try {
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(inputData)
+            });
+
+            const data = await response.json();
+
+            if (data.result) {
+                resultDisplay.style.display = 'block';
+                resultText.innerText = data.result;
+            } else {
+                alert("Error: " + data.error);
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Could not reach the server.");
+        }
+    }
+</script>
+
+</body>
+</html>
